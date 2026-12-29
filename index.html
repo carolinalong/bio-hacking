@@ -340,7 +340,7 @@ const SUGS=[
 const STICKER=`<div class="sticker"><b>Neurohack</b><p>Antes de sumar un hábito nuevo, preguntate: ¿lo que ya estoy haciendo me sale sin pensarlo? Si todavía te cuesta, quizás convenga esperar. Lo sostenible es ir de a poco: es una sugerencia y vos decidís.</p></div>`;
 
 let db=null,uid=null,local=false,loaded=false;
-let test=null,finalT=null,reports={},sample=true,dict=null;
+let test=null,finalT=null,reports={},sample=!!(window.NEUROHACK_CONFIG||{}).READINGS,dict=null;
 const START_FALLBACK='2026-12-20',CYCLE=28;
 const QS=[
  {id:'situacion',q:'¿Qué te está pasando hoy y qué querés cambiar?',f:'Al empezar escribiste esto. ¿Cómo te sentís hoy respecto a lo que querías cambiar?'},
@@ -631,7 +631,7 @@ function renderReports(){
     const left=7*n-dn;
     h+=open?`<div class="card rep"><small class="w">Semana ${n} · ${esc(label(from))} al ${esc(label(to))}</small><h2>${esc(headline(w))}</h2>
       ${kpis(w,prev)}
-      <div class="blk"><h4>Lectura de la semana</h4>${sample?`<button class="btn${rep?' ghost':' acc'}" id="rb_${id}">${rep?'Volver a escribir la lectura':'Escribir la lectura de la semana'}</button>`:'<p class="hint">Para la lectura escrita, pedísela a Claude en el chat.</p>'}<div class="reading" id="rd_${id}" ${rep?'':'hidden'}>${rep?esc(rep.text):''}</div></div></div>`
+      <div class="blk"><h4>Lectura de la semana</h4>${sample?`<button class="btn${rep?' ghost':' acc'}" id="rb_${id}">${rep?'Volver a escribir la lectura':'Escribir la lectura de la semana'}</button>`:''}<div class="reading" id="rd_${id}" ${rep?'':'hidden'}>${rep?esc(rep.text):''}</div></div></div>`
      :`<div class="card rep locked"><div class="blur"><small class="w">Semana ${n}</small><h2>Tu semana ${n}</h2>${FAKE}</div><div class="ov">${LOCK}Semana ${n}<span>Se abre el ${esc(label(to))} · ${left===1?'falta 1 día':'faltan '+left+' días'}</span></div></div>`;
     prev=w;
   }
