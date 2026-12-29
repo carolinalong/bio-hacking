@@ -495,6 +495,26 @@ function setupDict(d){
   d.onState(({state})=>{micOn=state==='listening';$('micBtn').classList.toggle('on',micOn);$('micBtn').querySelector('span').textContent=micOn?'Parar':'Dictar';});
 }
 
+(function webDict(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return;
+  let rec=null,st=new Set(),pa=new Set(),fi=new Set();
+  const emit=(set,v)=>set.forEach(f=>{try{f(v)}catch(e){}});
+  setupDict({
+    onState:f=>st.add(f),onPartial:f=>pa.add(f),onFinal:f=>fi.add(f),
+    start:()=>new Promise((ok,ko)=>{
+      rec=new SR();rec.lang='es-AR';rec.continuous=true;rec.interimResults=true;
+      rec.onstart=()=>{emit(st,{state:'listening'});ok();};
+      rec.onresult=ev=>{let fin='',part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript;}
+        if(fin)emit(fi,{text:fin.trim()});else if(part)emit(pa,{text:part});};
+      rec.onerror=e=>{emit(st,{state:'idle'});if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('micHint').textContent='No tengo permiso para usar el micrófono. Usá el micrófono del teclado del celular.';ko({code:'not_granted'});}};
+      rec.onend=()=>emit(st,{state:'idle'});
+      try{rec.start();}catch(e){ko(e);}
+    }),
+    stop:()=>{try{rec&&rec.stop();}catch(e){}return Promise.resolve();}
+  });
+})();
+
 /* ---------- test ---------- */
 let tMode='inicial';
 function openTest(mode){
